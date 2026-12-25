@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gado LocalLink v2</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#3b82f6" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.12);
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px;
+    }
+    .container { max-width: 1160px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding: 16px 22px; margin-bottom: 20px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; backdrop-filter: blur(14px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      display: grid; place-items: center; font-weight: 800; font-size: 1.25rem;
+    }
+    .logo { font-size: 1.32rem; font-weight: 800; }
+    .logo span { color: var(--primary); }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.84rem;
+      background: rgba(16, 185, 129, 0.12); color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 22px; padding: 20px; backdrop-filter: blur(14px);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .card-head h2 { font-size: 1.08rem; font-weight: 700; }
+    .drop-zone {
+      border: 2px dashed var(--border); border-radius: 16px;
+      padding: 22px 16px; text-align: center; cursor: pointer;
+      transition: 0.2s; color: var(--muted); background: rgba(0,0,0,0.18);
+    }
+    .drop-zone:hover, .drop-zone.drag {
+      border-color: var(--primary); background: rgba(59, 130, 246, 0.08); color: #fff;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--muted);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; transition: 0.15s;
+    }
+    .chip.active, .chip:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .search-input {
+      background: rgba(0,0,0,0.28); border: 1px solid var(--border); color: #fff;
+      padding: 7px 12px; border-radius: 10px; font-size: 0.85rem; outline: none; min-width: 170px;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .progress {
+      display: none; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden;
+    }
+    .progress-bar { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s; }
+    .file-list { display: flex; flex-direction: column; gap: 10px; max-height: 390px; overflow-y: auto; }
+    .file-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.04); padding: 12px 14px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .file-info { min-width: 0; }
+    .file-name { font-size: 0.92rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-size { font-size: 0.78rem; color: var(--muted); }
+    .actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn {
+      border: none; border-radius: 10px; padding: 7px 13px; cursor: pointer;
+      font-weight: 700; font-size: 0.82rem; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.15); }
+    textarea {
+      width: 100%; background: rgba(0,0,0,0.28); border: 1px solid var(--border);
+      border-radius: 14px; color: #fff; padding: 12px; resize: none; height: 84px;
+      font-size: 0.92rem; outline: none;
+    }
+    textarea:focus { border-color: var(--primary); }
+    .clip-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+    .clip-item {
+      background: rgba(255,255,255,0.04); padding: 10px 12px; border-radius: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.88rem;
+    }
+    .qr-box {
+      display: flex; align-items: center; gap: 16px; padding: 14px;
+      background: rgba(0,0,0,0.22); border-radius: 16px; border: 1px solid var(--border);
+    }
+    .qr-box img {
+      width: 104px; height: 104px; border-radius: 12px; background: #fff; padding: 6px; flex-shrink: 0;
+    }
+    .qr-url {
+      direction: ltr; font-size: 0.86rem; color: #93c5fd; font-weight: 700; word-break: break-all;
+    }
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); backdrop-filter: blur(8px);
+      z-index: 1000; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-content {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 18px;
+      width: min(92vw, 900px); max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center; padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-body { padding: 12px; display: flex; justify-content: center; align-items: center; overflow: auto; }
+    .modal-body img { max-width: 100%; max-height: 72vh; border-radius: 10px; }
+    .modal-body iframe { width: 100%; height: 72vh; border: none; border-radius: 10px; background: #fff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">G</div>
+        <div>
+          <div class="logo">Gado <span>LocalLink</span> <small style="font-size:0.7rem;color:var(--muted)">v2</small></div>
+          <div style="font-size:0.8rem;color:var(--muted)">نقل الملفات والحافظة محلياً بين الكمبيوتر والأندرويد</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost" onclick="openFolder()">📂 فتح المجلد</button>
+        <div class="badge"><span class="dot"></span> متصل محلياً</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>📁 الملفات المشتركة</h2>
+          <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">+ رفع ملف</button>
+        </div>
+
+        <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+          اسحب الملفات هنا أو اضغط للاختيار (صور، PDF، فيديو، أي ملف)
+          <input type="file" id="fileInput" multiple hidden onchange="uploadFiles(this.files)" />
+        </div>
+
+        <div class="toolbar">
+          <div class="filters" id="filters">
+            <button class="chip active" data-cat="all" onclick="setCategory('all', this)">الكل</button>
+            <button class="chip" data-cat="images" onclick="setCategory('images', this)">صور</button>
+            <button class="chip" data-cat="docs" onclick="setCategory('docs', this)">PDF ومستندات</button>
+            <button class="chip" data-cat="video" onclick="setCategory('video', this)">فيديو</button>
+            <button class="chip" data-cat="archive" onclick="setCategory('archive', this)">مضغوط</button>
+          </div>
+          <input class="search-input" id="searchInput" type="text" placeholder="بحث باسم الملف..." oninput="renderFiles()" />
+        </div>
+
+        <div class="progress" id="progressWrap"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="file-list" id="fileList"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        <div class="card">
+          <div class="card-head">
+            <h2>📱 ربط الموبايل أو التابلت</h2>
+          </div>
+          <div class="qr-box">
+            <img id="qrImg" src="/api/qr" alt="QR Code" />
+            <div>
+              <div style="font-size:0.88rem;margin-bottom:4px;">امسح الكود بكاميرا الموبايل أو افتح الرابط:</div>
+              <div class="qr-url" id="serverUrl">جاري التحميل...</div>
+              <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">الـ QR يعمل محلياً بدون إنترنت</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>📋 الحافظة السريعة</h2>
+          </div>
+          <textarea id="clipText" placeholder="اكتب نص أو الصق رابط هنا وابعته فوراً..."></textarea>
+          <button class="btn btn-primary" style="justify-content:center" onclick="sendClip()">إرسال لكل الأجهزة</button>
+          <div class="clip-list" id="clipList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="previewModal" onclick="if(event.target===this) closePreview()">
+    <div class="modal-content">
+      <div class="modal-head">
+        <strong id="previewTitle">معاينة</strong>
+        <button class="btn btn-danger" onclick="closePreview()">إغلاق</button>
+      </div>
+      <div class="modal-body" id="previewBody"></div>
+    </div>
+  </div>
+
+  <script>
+    let allFiles = [];
+    let currentCategory = 'all';
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault(); dropZone.classList.remove('drag');
+      uploadFiles(e.dataTransfer.files);
+    });
+
+    async function loadInfo() {
+      const res = await fetch('/api/info');
+      const data = await res.json();
+      document.getElementById('serverUrl').textContent = data.url;
+    }
+
+    async function openFolder() {
+      await fetch('/api/open-folder', { method: 'POST' });
+    }
+
+    function setCategory(cat, el) {
+      currentCategory = cat;
+      document.querySelectorAll('#filters .chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderFiles();
+    }
+
+    async function loadFiles() {
+      const res = await fetch('/api/files');
+      allFiles = await res.json();
+      renderFiles();
+    }
+
+    function renderFiles() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = allFiles.filter(f => {
+        const matchCat = currentCategory === 'all' || f.category === currentCategory;
+        const matchQuery = !q || f.name.toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+
+      document.getElementById('fileList').innerHTML = filtered.length
+        ? filtered.map(f => {
+          const safe = escapeHtml(f.name);
+          const enc = encodeURIComponent(f.name);
+          const previewBtn = f.previewable
+            ? `<button class="btn btn-ghost" data-name="${safe}" onclick="openPreview(this.dataset.name)">معاينة</button>`
+            : '';
+          return `
+          <div class="file-item">
+            <div class="file-info">
+              <div class="file-name">${safe}</div>
+              <div class="file-size">${f.size}</div>
+            </div>
+            <div class="actions">
+              ${previewBtn}
+              <a class="btn btn-primary" href="/api/download/${enc}">تحميل</a>
+              <button class="btn btn-danger" data-name="${safe}" onclick="deleteFile(this.dataset.name)">حذف</button>
+            </div>
+          </div>`;
+        }).join('')
+        : '<div style="color:#94a3b8;text-align:center;padding:18px;font-size:0.9rem;">لا توجد ملفات مطابقة</div>';
+    }
+
+    function openPreview(name) {
+      const enc = encodeURIComponent(name);
+      const isPdf = name.toLowerCase().endsWith('.pdf');
+      document.getElementById('previewTitle').textContent = name;
+      document.getElementById('previewBody').innerHTML = isPdf
+        ? `<iframe src="/api/preview/${enc}"></iframe>`
+        : `<img src="/api/preview/${enc}" alt="${escapeHtml(name)}" />`;
+      document.getElementById('previewModal').classList.add('open');
+    }
+
+    function closePreview() {
+      document.getElementById('previewModal').classList.remove('open');
+      document.getElementById('previewBody').innerHTML = '';
+    }
+
+    function uploadFiles(files) {
+      if (!files.length) return;
+      const fd = new FormData();
+      for (const f of files) fd.append('file', f);
+
+      const wrap = document.getElementById('progressWrap');
+      const bar = document.getElementById('progressBar');
+      wrap.style.display = 'block';
+      bar.style.width = '0%';
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/upload');
+      xhr.upload.onprogress = e => {
+        if (e.lengthComputable) bar.style.width = Math.round((e.loaded / e.total) * 100) + '%';
+      };
+      xhr.onload = () => {
+        setTimeout(() => { wrap.style.display = 'none'; bar.style.width = '0%'; }, 400);
+        loadFiles();
+      };
+      xhr.send(fd);
+    }
+
+    async function deleteFile(name) {
+      await fetch(`/api/delete/${encodeURIComponent(name)}`, { method: 'DELETE' });
+      loadFiles();
+    }
+
+    async function loadClips() {
+      const res = await fetch('/api/clipboard');
+      const clips = await res.json();
+      document.getElementById('clipList').innerHTML = clips.map(text => {
+        const safe = escapeHtml(text);
+        return `
+        <div class="clip-item">
+          <span style="word-break:break-all">${safe}</span>
+          <button class="btn btn-ghost" data-text="${safe}" onclick="copyClip(this)">نسخ</button>
+        </div>`;
+      }).join('');
+    }
+
+    function copyClip(btn) {
+      navigator.clipboard.writeText(btn.dataset.text);
+      const old = btn.textContent;
+      btn.textContent = 'تم ✓';
+      setTimeout(() => btn.textContent = old, 1200);
+    }
+
+    async function sendClip() {
+      const input = document.getElementById('clipText');
+      if (!input.value.trim()) return;
+      await fetch('/api/clipboard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: input.value })
+      });
+      input.value = '';
+      loadClips();
+    }
+
+    loadInfo();
+    loadFiles();
+    loadClips();
+    setInterval(() => { loadFiles(); loadClips(); }, 3000);
+  </script>
+</body>
+</html>
