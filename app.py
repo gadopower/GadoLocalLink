@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify, send_from_directory, Response
 import os
+import sys
 import socket
 import webbrowser
 import threading
@@ -9,8 +10,15 @@ import io
 
 app = Flask(__name__)
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-UPLOAD_FOLDER = os.path.join(BASE_DIR, 'Shared_Files')
+# مسار الموارد المدمجة (index.html) ومكان حفظ الملفات جنب الـ EXE
+if getattr(sys, 'frozen', False):
+    RESOURCE_DIR = sys._MEIPASS
+    APP_DIR = os.path.dirname(sys.executable)
+else:
+    RESOURCE_DIR = os.path.dirname(os.path.abspath(__file__))
+    APP_DIR = RESOURCE_DIR
+
+UPLOAD_FOLDER = os.path.join(APP_DIR, 'Shared_Files')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 clipboard_messages = []
@@ -27,7 +35,7 @@ def get_local_ip():
 
 @app.route('/')
 def index():
-    with open(os.path.join(BASE_DIR, 'index.html'), 'r', encoding='utf-8') as f:
+    with open(os.path.join(RESOURCE_DIR, 'index.html'), 'r', encoding='utf-8') as f:
         return f.read()
 
 @app.route('/manifest.json')
